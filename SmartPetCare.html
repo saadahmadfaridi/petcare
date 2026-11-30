@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart PetCare</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#14302b;--mute:#5b706b;--line:#d3dedb;--acc:#4a46d8;--accfg:#fff;--warn:#e9a416;--bad:#d6413b;--ok:#1f9d6b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1918;--card:#172524;--ink:#e6f1ee;--mute:#93aaa5;--line:#2a3d3b;--acc:#8b88ff;--accfg:#0f1918;--warn:#f2b134;--bad:#ff7a73;--ok:#4cd39b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1918;--card:#172524;--ink:#e6f1ee;--mute:#93aaa5;--line:#2a3d3b;--acc:#8b88ff;--accfg:#0f1918;--warn:#f2b134;--bad:#ff7a73;--ok:#4cd39b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:28px 20px 8px;max-width:980px;margin:auto}
+h1{font-size:clamp(2rem,6vw,3.2rem);margin:0;font-weight:800;letter-spacing:-.02em}
+header p{margin:4px 0 0;color:var(--mute);max-width:60ch}
+nav{display:flex;gap:6px;overflow-x:auto;padding:14px 20px;max-width:980px;margin:auto}
+nav button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;font:inherit;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+main{max-width:980px;margin:auto;padding:0 20px 40px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+h2{margin:0 0 4px;font-size:1.35rem}
+.sub{color:var(--mute);margin:0 0 14px;font-size:.95rem}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);gap:3px}
+input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
+.btn{background:var(--acc);color:var(--accfg);border:0;padding:9px 16px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.item{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.pill{font-size:.78rem;padding:2px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.score{font-weight:800;font-size:1.25rem;min-width:3.2ch;text-align:right}
+.grow{flex:1;min-width:0}
+.why{color:var(--mute);font-size:.85rem}
+.big{font-size:1.9rem;font-weight:800}
+.bars{display:flex;gap:6px;align-items:end;height:120px;margin:10px 0}
+.bar{flex:1;background:var(--acc);border-radius:6px 6px 0 0;min-height:3px;position:relative}
+.bar.hit{background:var(--ok)}
+.bl{display:flex;gap:6px;font-size:.72rem;color:var(--mute)}.bl span{flex:1;text-align:center}
+.tag{display:inline-block;padding:3px 9px;margin:2px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
+.tag.p{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.cx{font-size:.8rem;color:var(--mute);margin-top:10px}
+ul.sg{list-style:none;margin:0;padding:0}
+ul.sg li{padding:8px 10px;border-radius:8px;cursor:pointer}ul.sg li:hover{background:var(--bg)}
+</style>
+</head>
+<body>
+<header>
+<h1>Smart PetCare</h1>
+<p>Pet care that runs on real data structures: every panel below is powered by the algorithm named on it, written from scratch.</p>
+</header>
+<nav role="tablist" id="tabs"></nav>
+<main>
+
+<section id="s-queue">
+<div class="card"><h2>Emergency queue</h2><p class="sub">Max-heap priority queue. Waiting time slowly raises priority, so no case starves.</p>
+<div class="row">
+<label>Pet name<input id="qn" value="Bruno"></label>
+<label>Urgency<select id="qu"><option value="5">5 Critical</option><option value="4">4 Severe</option><option value="3" selected>3 Moderate</option><option value="1">1 Routine</option></select></label>
+<label>Age (years)<input id="qa" type="number" min="0" max="25" value="4" style="width:90px"></label>
+<label>Symptoms<input id="qs" type="number" min="0" max="10" value="2" style="width:90px"></label>
+<button class="btn" id="qadd">Add case</button><button class="btn alt" id="qserve">Serve next</button><button class="btn alt" id="qdemo">Load demo cases</button>
+</div>
+<div id="qlist"></div>
+<div class="cx">Score = urgency × 10 + age bonus + symptoms × 2 + waiting time. Add and serve: O(log n). Peek: O(1). Re-heapify as scores age: O(n).</div></div>
+</section>
+
+<section id="s-match">
+<div class="card"><h2>Provider matching and network explorer</h2><p class="sub">Weighted graph. Dijkstra finds travel cost from your home, then a greedy score combines distance, rating, availability and specialty.</p>
+<div class="row">
+<label>Service<select id="mt"><option value="any">Any provider</option><option value="vet">Vet</option><option value="clinic">Clinic</option><option value="groomer">Groomer</option></select></label>
+<label>Pet need<select id="ms"><option value="">No special need</option><option value="surgery">Surgery</option><option value="dental">Dental</option><option value="coat">Coat care</option></select></label>
+<button class="btn" id="mgo">Find best match</button>
+</div>
+<div id="mres"></div>
+<div class="cx">Dijkstra with a binary heap: O((V+E) log V). Weights are non-negative km.</div></div>
+<div class="card"><h2>Explore the network</h2><p class="sub">Breadth-first finds the fewest hops. Depth-first follows one branch to the end first.</p>
+<div class="row"><button class="btn alt" id="bfs">Run BFS</button><button class="btn alt" id="dfs">Run DFS</button></div>
+<div id="xres"></div><div class="cx">Both O(V+E).</div></div>
+</section>
+
+<section id="s-prod">
+<div class="card"><h2>Product recommendations</h2><p class="sub">Filter first, then a size-K min-heap keeps only the best picks. Score: relevance 35%, rating 25%, price fit 20%, availability 20%.</p>
+<div class="row">
+<label>Pet<select id="pp"><option>Dog</option><option>Cat</option></select></label>
+<label>Need<select id="pc"><option value="">Anything</option><option>Food</option><option>Toys</option><option>Health</option><option>Grooming</option></select></label>
+<label>Life stage<select id="pa"><option value="">Any</option><option value="puppy">Young</option><option value="adult" selected>Adult</option><option value="senior">Senior</option></select></label>
+<label>Budget (₹)<input id="pb" type="number" value="2000" step="100" style="width:110px"></label>
+<label>Top K<input id="pk" type="number" value="3" min="1" max="8" style="width:70px"></label>
+<button class="btn" id="pgo">Recommend</button>
+</div>
+<div id="pres"></div>
+<div class="cx">Top-K with a heap: O(n log K) instead of an O(n log n) full sort.</div></div>
+</section>
+
+<section id="s-search">
+<div class="card"><h2>Smart search</h2><p class="sub">Trie autocomplete. Try “lab”, “dog” or “groom”.</p>
+<div class="row"><label style="flex:1">Search<input id="ts" autocomplete="off" placeholder="Start typing"></label></div>
+<ul class="sg" id="tsg"></ul><div class="cx" id="tcx">Cost: O(L + output), L = query length. No scan of the full catalogue.</div></div>
+<div class="card"><h2>Instant record lookup</h2><p class="sub">Hash map by ID. Try P101, P105 or V2.</p>
+<div class="row"><label>Record ID<input id="hid" value="P101"></label><button class="btn" id="hgo">Look up</button></div>
+<div id="hres"></div><div class="cx">O(1) average.</div></div>
+</section>
+
+<section id="s-inv">
+<div class="card"><h2>Inventory analytics</h2><p class="sub">Segment tree over ₹500 price bands. Sales update one path to the root; range totals take O(log n).</p>
+<div class="bars" id="ib"></div><div class="bl" id="il"></div>
+<div class="row" style="margin-top:14px">
+<label>From (₹)<input id="il1" type="number" value="500" step="500" style="width:100px"></label>
+<label>To (₹)<input id="il2" type="number" value="2000" step="500" style="width:100px"></label>
+<button class="btn" id="iq">Count stock in range</button>
+<label>Record a sale in band<select id="isb"></select></label><button class="btn alt" id="isale">Sell 1 unit</button>
+</div>
+<div class="big" id="ir"></div><div class="why" id="ip"></div>
+<div class="cx">Update and range query: O(log n). The catalogue is never rescanned.</div></div>
+</section>
+
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- Binary heap (comparator: true if a belongs above b) ---------- */
+class Heap{
+  constructor(before){this.a=[];this.before=before}
+  get size(){return this.a.length}
+  peek(){return this.a[0]}
+  push(x){this.a.push(x);this.up(this.a.length-1)}
+  pop(){const a=this.a;if(!a.length)return;const top=a[0],last=a.pop();if(a.length){a[0]=last;this.down(0)}return top}
+  up(i){const a=this.a;while(i>0){const p=(i-1)>>1;if(!this.before(a[i],a[p]))break;[a[i],a[p]]=[a[p],a[i]];i=p}}
+  down(i){const a=this.a,n=a.length;for(;;){let b=i,l=2*i+1,r=l+1;if(l<n&&this.before(a[l],a[b]))b=l;if(r<n&&this.before(a[r],a[b]))b=r;if(b===i)break;[a[i],a[b]]=[a[b],a[i]];i=b}}
+  heapify(){for(let i=(this.a.length>>1)-1;i>=0;i--)this.down(i)}
+}
+
+/* ---------- 1. Emergency queue ---------- */
+const ER=new Heap((x,y)=>qScore(x)>qScore(y));
+const qScore=c=>c.base+(Date.now()-c.t)/6000; // +1 point per 6 s (demo speed)
+const label={5:"Critical",4:"Severe",3:"Moderate",1:"Routine"};
+function addCase(name,u,age,sym){
+  const ageB=age>=10?6:age<=1?4:0;
+  ER.push({name,u,age,sym,ageB,base:u*10+ageB+sym*2,t:Date.now()});renderQ();
+}
+function renderQ(){
+  ER.heapify();
+  const list=[...ER.a].sort((x,y)=>qScore(y)-qScore(x));
+  $("qlist").innerHTML=list.length?list.map((c,i)=>`<div class="item"><span class="pill">${i?"#"+(i+1):"Next"}</span><div class="grow"><strong>${esc(c.name)}</strong> <span class="pill">${label[c.u]}</span><div class="why">Age ${c.age}, ${c.sym} symptoms · urgency ${c.u*10} + age ${c.ageB} + symptoms ${c.sym*2} + waited ${Math.floor((Date.now()-c.t)/6000)}</div></div><div class="score">${qScore(c).toFixed(0)}</div></div>`).join(""):`<p class="why">No cases waiting. Add one or load the demo cases.</p>`;
+}
+$("qadd").onclick=()=>addCase($("qn").value.trim()||"Pet",+$("qu").value,+$("qa").value||0,+$("qs").value||0);
+$("qserve").onclick=()=>{const c=ER.pop();renderQ();if(c)$("qlist").insertAdjacentHTML("afterbegin",`<p><strong>Now serving ${esc(c.name)}</strong> (score ${qScore(c).toFixed(0)}).</p>`)};
+$("qdemo").onclick=()=>{[["Milo",1,2,0],["Rani",5,3,4],["Coco",3,12,2],["Zoe",4,1,3]].forEach(c=>addCase(...c))};
+setInterval(()=>{if($("s-queue").classList.contains("on")&&ER.size)renderQ()},3000);
+
+/* ---------- 2. Graph, Dijkstra, BFS/DFS, greedy ---------- */
+const N={Home:{t:"home"},VetA:{t:"vet",r:4.6,open:1,sp:["surgery"]},VetB:{t:"vet",r:4.2,open:1,sp:["dental"]},ClinicC:{t:"clinic",r:4.8,open:0,sp:["surgery","dental"]},GroomerD:{t:"groomer",r:4.4,open:1,sp:["coat"]},Hub:{t:"hub"}};
+const G={};Object.keys(N).forEach(k=>G[k]=[]);
+[["Home","VetA",2],["Home","VetB",2.5],["Home","Hub",1.5],["Hub","ClinicC",2.5],["VetA","ClinicC",4],["VetB","GroomerD",3],["Hub","GroomerD",4]].forEach(([a,b,w])=>{G[a].push([b,w]);G[b].push([a,w])});
+function dijkstra(src){
+  const d={},prev={};Object.keys(G).forEach(k=>d[k]=Infinity);d[src]=0;
+  const h=new Heap((x,y)=>x[0]<y[0]);h.push([0,src]);
+  while(h.size){const [du,u]=h.pop();if(du>d[u])continue;for(const [v,w] of G[u])if(du+w<d[v]){d[v]=du+w;prev[v]=u;h.push([d[v],v])}}
+  return {d,prev};
+}
+const pathTo=(prev,v)=>{const p=[v];while(prev[v])p.unshift(v=prev[v]);return p};
+$("mgo").onclick=()=>{
+  const type=$("mt").value,need=$("ms").value,{d,prev}=dijkstra("Home");
+  const rows=Object.entries(N).filter(([k,n])=>n.r&&(type==="any"||n.t===type)).map(([k,n])=>{
+    const sp=need&&n.sp.includes(need);
+    const score=100-d[k]*8+n.r*5+(n.open?10:0)+(sp?12:0);
+    return {k,n,score,dist:d[k],sp,path:pathTo(prev,k)};
+  }).sort((a,b)=>b.score-a.score);
+  $("mres").innerHTML=rows.length?rows.map((r,i)=>`<div class="item"><span class="pill">${i?"#"+(i+1):"Best"}</span><div class="grow"><strong>${r.k}</strong> <span class="pill">${r.n.t}</span><div class="why">${r.path.join(" → ")} · ${r.dist} km · rating ${r.n.r} · ${r.n.open?"open now":"closed now"}${r.sp?" · handles "+need:""}</div></div><div class="score">${r.score.toFixed(0)}</div></div>`).join(""):`<p class="why">No provider of that type in the network.</p>`;
+};
+function walk(mode){
+  const seen=new Set(["Home"]),order=[],box=["Home"];
+  while(box.length){const u=mode==="bfs"?box.shift():box.pop();order.push(u);const nb=[...G[u]].reverse();for(const [v] of (mode==="bfs"?G[u]:nb))if(!seen.has(v)){seen.add(v);box.push(v)}}
+  return order;
+}
+const showWalk=m=>{$("xres").innerHTML=walk(m).map((k,i)=>`<span class="tag ${i?"":"p"}">${i+1}. ${k}</span>`).join("")};
+$("bfs").onclick=()=>showWalk("bfs");$("dfs").onclick=()=>showWalk("dfs");
+
+/* ---------- 3. Products: filter + Top-K heap ---------- */
+const P=[
+["P101","Labrador Adult Dry Food 3kg","Dog","Food","adult",1450,4.6,40],["P102","Puppy Starter Food 1kg","Dog","Food","puppy",780,4.4,25],["P103","Senior Joint-Care Food 2kg","Dog","Food","senior",1890,4.7,12],
+["P104","Rope Chew Toy","Dog","Toys","adult",249,4.1,60],["P105","Dog Shampoo Oatmeal","Dog","Grooming","adult",420,4.3,30],["P106","Tick and Flea Drops","Dog","Health","adult",650,4.8,3],
+["P107","Premium Grain-Free Food 5kg","Dog","Food","adult",3400,4.9,15],["P108","Kitten Wet Food Pack","Cat","Food","puppy",520,4.5,35],["P109","Indoor Cat Dry Food 2kg","Cat","Food","adult",1250,4.5,22],
+["P110","Feather Wand Toy","Cat","Toys","adult",199,4.2,50],["P111","Hairball Gel","Cat","Health","adult",380,4.4,18],["P112","Slicker Brush","Dog","Grooming","adult",340,4.0,0],["P113","Dog Vitamin Chews","Dog","Health","senior",890,4.6,20]];
+const byId=new Map(P.map(p=>[p[0],{id:p[0],name:p[1],pet:p[2],cat:p[3],age:p[4],price:p[5],rating:p[6],stock:p[7]}]));
+byId.set("V2",{id:"V2",name:"VetB",kind:"Vet, dental care, rating 4.2"});
+function recommend(pet,cat,age,budget,k){
+  const heap=new Heap((x,y)=>x.score<y.score); // min-heap: weakest of the K sits on top
+  let kept=0;
+  for(const p of byId.values()){
+    if(!p.pet||p.pet!==pet||p.price>budget||p.stock<=0)continue;kept++;
+    const rel=(cat?(p.cat===cat?1:0.3):0.7)*(age&&p.age!==age?0.6:1);
+    const fit=1-0.6*p.price/budget,avail=Math.min(p.stock/20,1);
+    const score=35*rel+25*p.rating/5+20*fit+20*avail;
+    const item={p,score,why:`relevance ${(35*rel).toFixed(0)}/35, rating ${(25*p.rating/5).toFixed(0)}/25, price fit ${(20*fit).toFixed(0)}/20, stock ${(20*avail).toFixed(0)}/20`};
+    if(heap.size<k)heap.push(item);else if(score>heap.peek().score){heap.pop();heap.push(item)}
+  }
+  const out=[];while(heap.size)out.unshift(heap.pop());return {out,kept};
+}
+$("pgo").onclick=()=>{
+  const {out,kept}=recommend($("pp").value,$("pc").value,$("pa").value,+$("pb").value||1,Math.max(1,+$("pk").value||3));
+  $("pres").innerHTML=out.length?`<p class="why">${kept} products passed the filters; the heap kept ${out.length}.</p>`+out.map((r,i)=>`<div class="item"><span class="pill">#${i+1}</span><div class="grow"><strong>${esc(r.p.name)}</strong> <span class="pill">₹${r.p.price}</span> <span class="pill">★ ${r.p.rating}</span><div class="why">Why: ${r.why}</div></div><div class="score">${r.score.toFixed(0)}</div></div>`).join(""):`<p class="why">Nothing fits. Raise the budget or choose “Anything” for need.</p>`;
+};
+
+/* ---------- 4. Trie ---------- */
+class Trie{
+  constructor(){this.r={c:{},end:false}}
+  add(w){let n=this.r;for(const ch of w.toLowerCase()){n=n.c[ch]||(n.c[ch]={c:{},end:false})}n.end=w}
+  find(pre,max=6){let n=this.r;for(const ch of pre.toLowerCase()){n=n.c[ch];if(!n)return[]}const out=[];const dfs=x=>{if(out.length>=max)return;if(x.end)out.push(x.end);for(const k of Object.keys(x.c).sort())dfs(x.c[k])};dfs(n);return out}
+}
+const T=new Trie();
+["Labrador","Labrador food","Labrador grooming","Labrador puppy","Golden Retriever","German Shepherd","Persian cat","Dog food","Dog shampoo","Dog vitamins","Dog toys","Cat food","Cat toys","Grooming","Groomer at home","Vet consultation","Vaccination","Pet sitting","Adoption","Flea drops"].forEach(w=>T.add(w));
+byId.forEach(p=>p.name&&p.pet&&T.add(p.name));
+$("ts").oninput=e=>{
+  const q=e.target.value.trim(),t0=performance.now(),r=q?T.find(q):[],dt=(performance.now()-t0).toFixed(3);
+  $("tsg").innerHTML=r.map(w=>`<li>${esc(w)}</li>`).join("")||(q?`<li class="why">No match. Try a shorter start.</li>`:"");
+  $("tcx").textContent=q?`${r.length} suggestions in ${dt} ms. Walked ${q.length} nodes, then collected results.`:"Cost: O(L + output), L = query length. No scan of the full catalogue.";
+};
+$("tsg").onclick=e=>{if(e.target.tagName==="LI"){$("ts").value=e.target.textContent;$("ts").dispatchEvent(new Event("input"))}};
+$("hgo").onclick=()=>{const r=byId.get($("hid").value.trim().toUpperCase());$("hres").innerHTML=r?`<p><strong>${esc(r.name)}</strong> · ${r.kind?esc(r.kind):`${r.pet}, ${r.cat}, ₹${r.price}, stock ${r.stock}`}</p>`:`<p class="why">No record with that ID. Try P101 to P113 or V2.</p>`};
+
+/* ---------- 5. Segment tree over price bands ---------- */
+const BANDS=10,stock=[18,22,15,9,7,4,3,5,2,6];
+class SegTree{
+  constructor(a){this.n=a.length;this.t=new Array(2*this.n).fill(0);a.forEach((v,i)=>this.t[this.n+i]=v);for(let i=this.n-1;i>0;i--)this.t[i]=this.t[2*i]+this.t[2*i+1]}
+  update(i,d){for(i+=this.n,this.t[i]+=d;i>1;i>>=1)this.t[i>>1]=this.t[i]+this.t[i^1]}
+  query(l,r){let s=0,steps=0;for(l+=this.n,r+=this.n+1;l<r;l>>=1,r>>=1){if(l&1){s+=this.t[l++]}if(r&1){s+=this.t[--r]}steps++}return s}
+  leaf(i){return this.t[this.n+i]}
+}
+const ST=new SegTree(stock);
+const band=i=>`₹${i*500}–${(i+1)*500}`;
+let hit=[0,-1];
+function renderI(){
+  const mx=Math.max(...stock.map((_,i)=>ST.leaf(i)),1);
+  $("ib").innerHTML=stock.map((_,i)=>`<div class="bar ${i>=hit[0]&&i<=hit[1]?"hit":""}" style="height:${ST.leaf(i)/mx*100}%" title="${band(i)}: ${ST.leaf(i)}"></div>`).join("");
+  $("il").innerHTML=stock.map((_,i)=>`<span>${ST.leaf(i)}</span>`).join("");
+}
+$("isb").innerHTML=stock.map((_,i)=>`<option value="${i}">${band(i)}</option>`).join("");
+$("iq").onclick=()=>{
+  const lo=Math.max(0,Math.floor((+$("il1").value||0)/500)),hi=Math.min(BANDS-1,Math.ceil((+$("il2").value||0)/500)-1);
+  if(hi<lo){$("ir").textContent="";$("ip").textContent="Choose an upper price above the lower price.";return}
+  hit=[lo,hi];$("ir").textContent=ST.query(lo,hi)+" units in stock";$("ip").textContent=`Bands ${band(lo)} to ${band(hi).split("–")[1]} (highlighted). Total across the shop: ${ST.query(0,BANDS-1)}.`;renderI();
+};
+$("isale").onclick=()=>{const i=+$("isb").value;if(ST.leaf(i)<=0){$("ip").textContent="That band is sold out.";return}ST.update(i,-1);$("ip").textContent=`Sold 1 unit in ${band(i)}. Only ${Math.ceil(Math.log2(BANDS))+1} nodes were touched.`;renderI();if(hit[1]>=hit[0])$("iq").click()};
+
+/* ---------- Tabs ---------- */
+const TABS=[["s-queue","Emergency queue"],["s-match","Provider match"],["s-prod","Recommendations"],["s-search","Search and lookup"],["s-inv","Inventory"]];
+$("tabs").innerHTML=TABS.map(([id,t],i)=>`<button role="tab" data-id="${id}" aria-selected="${i===0}">${t}</button>`).join("");
+function show(id){TABS.forEach(([s])=>$(s).classList.toggle("on",s===id));document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.id===id));if(id==="s-queue")renderQ()}
+$("tabs").onclick=e=>{if(e.target.dataset.id)show(e.target.dataset.id)};
+show("s-queue");renderQ();renderI();$("qdemo").click();showWalk("bfs");$("mgo").click();$("pgo").click();$("iq").click();
+</script>
+</body>
+</html>
